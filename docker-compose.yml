@@ -1,0 +1,71 @@
+version: '3.8'
+
+services:
+  # Frontend - Vite dev server
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    working_dir: /app
+    environment:
+      - VITE_API_URL=http://backend:8000/api
+      - VITE_WEBAPP_URL=http://localhost:3000
+    command: npm run dev -- --host 0.0.0.0
+    depends_on:
+      - backend
+
+  # Backend - FastAPI + aiogram
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/app
+    environment:
+      - APP_ENV=local
+      - APP_DEBUG=true
+      - DB_HOST=db
+      - DB_PORT=3306
+      - DB_NAME=tg_mini_app
+      - DB_USER=tg_user
+      - DB_PASSWORD=tg_password
+      - BOT_TOKEN=${BOT_TOKEN:-}
+      - BOT_USERNAME=${BOT_USERNAME:-}
+      - WEBAPP_URL=http://localhost:3000
+      - WEBAPP_PUBLIC_URL=http://localhost:3000
+      - SECRET_KEY=dev-secret-key-change-in-production
+    depends_on:
+      db:
+        condition: service_healthy
+    command: >
+      sh -c "alembic upgrade head &&
+             python -m app.bot.runner &
+             uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload"
+
+  # Database - MySQL 8
+  db:
+    image: mysql:8.0
+    ports:
+      - "3306:3306"
+    environment:
+      - MYSQL_ROOT_PASSWORD=root_password
+      - MYSQL_DATABASE=tg_mini_app
+      - MYSQL_USER=tg_user
+      - MYSQL_PASSWORD=tg_password
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-proot_password"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  db_data:

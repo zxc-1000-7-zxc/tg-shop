@@ -1,0 +1,84 @@
+version: '3.8'
+
+# Railway deployment configuration
+# This file is for reference - Railway uses railway.json for each service
+
+services:
+  # Backend API Service
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.prod
+    command: gunicorn app.main:app -w 4 -k uvicorn.workers.UvicornWorker --bind 0.0.0.0:8000 --timeout 120
+    environment:
+      - APP_ENV=production
+      - APP_DEBUG=false
+      - DB_HOST=${{MYSQLHOST}}
+      - DB_PORT=${{MYSQLPORT}}
+      - DB_NAME=${{MYSQLDATABASE}}
+      - DB_USER=${{MYSQLUSER}}
+      - DB_PASSWORD=${{MYSQLPASSWORD}}
+      - BOT_TOKEN=${{BOT_TOKEN}}
+      - BOT_USERNAME=${{BOT_USERNAME}}
+      - WEBAPP_URL=${{RAILWAY_PUBLIC_DOMAIN}}
+      - WEBAPP_PUBLIC_URL=https://${{RAILWAY_PUBLIC_DOMAIN}}
+      - SECRET_KEY=${{SECRET_KEY}}
+      - CORS_ORIGINS=["https://${{RAILWAY_PUBLIC_DOMAIN}}"]
+    depends_on:
+      - db
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Frontend Service
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.prod
+    environment:
+      - VITE_API_URL=https://${{RAILWAY_PUBLIC_DOMAIN}}/api
+    depends_on:
+      - backend
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Bot Service (aiogram)
+  bot:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.prod
+    command: python -m app.bot.runner
+    environment:
+      - APP_ENV=production
+      - APP_DEBUG=false
+      - DB_HOST=${{MYSQLHOST}}
+      - DB_PORT=${{MYSQLPORT}}
+      - DB_NAME=${{MYSQLDATABASE}}
+      - DB_USER=${{MYSQLUSER}}
+      - DB_PASSWORD=${{MYSQLPASSWORD}}
+      - BOT_TOKEN=${{BOT_TOKEN}}
+      - BOT_USERNAME=${{BOT_USERNAME}}
+      - WEBAPP_URL=https://${{RAILWAY_PUBLIC_DOMAIN}}
+      - WEBAPP_PUBLIC_URL=https://${{RAILWAY_PUBLIC_DOMAIN}}
+      - SECRET_KEY=${{SECRET_KEY}}
+    depends_on:
+      - db
+
+  # Database (MySQL) - Railway provides this as a separate service
+  # db:
+  #   image: mysql:8.0
+  #   environment:
+  #     - MYSQL_ROOT_PASSWORD=${{MYSQL_ROOT_PASSWORD}}
+  #     - MYSQL_DATABASE=${{MYSQLDATABASE}}
+  #     - MYSQL_USER=${{MYSQLUSER}}
+  #     - MYSQL_PASSWORD=${{MYSQLPASSWORD}}
+  #   volumes:
+  #     - db_data:/var/lib/mysql
+
+# volumes:
+#   db_data:
