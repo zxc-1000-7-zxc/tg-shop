@@ -140,7 +140,7 @@ BOT_WEBHOOK_SECRET=та_же_строка_что_у_backend
 DOMAIN="твой-домен.up.railway.app"
 BOT_TOKEN="твой_токен"
 
-curl -X POST "https://api.telegram.org/bot9041768525:AAEimTekNpzBT1xu-3QBnjrYtcdVaAIQFSA/setWebhook?url=https://$DOMAIN/bot/webhook&secret_token=твой_BOT_WEBHOOK_SECRET&drop_pending_updates=true"
+curl -X POST "https://api.telegram.org/bot9041768525:AAEimTekNpzBT1xu-3QBnjrYtcdVaAIQFSA/setWebhook?url=https://frontend-production-0b8d0890.up.railway.app/bot/webhook&secret_token=izuFrw7ndH0opsh0lZIFKj4PS77uGeTV&drop_pending_updates=true"
 ```
 
 ### Вариант Б: Через эндпоинт backend
