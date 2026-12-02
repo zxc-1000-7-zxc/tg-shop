@@ -2,6 +2,8 @@ version: '3.8'
 
 # Railway deployment configuration
 # This file is for reference - Railway uses railway.json for each service
+# IMPORTANT: Each service gets its own RAILWAY_PUBLIC_DOMAIN!
+# You must manually configure cross-service URLs in Railway Dashboard > Variables
 
 services:
   # Backend API Service
@@ -20,10 +22,13 @@ services:
       - DB_PASSWORD=${{MYSQLPASSWORD}}
       - BOT_TOKEN=${{BOT_TOKEN}}
       - BOT_USERNAME=${{BOT_USERNAME}}
-      - WEBAPP_URL=${{RAILWAY_PUBLIC_DOMAIN}}
-      - WEBAPP_PUBLIC_URL=https://${{RAILWAY_PUBLIC_DOMAIN}}
+      # WEBAPP_PUBLIC_URL must be set to FRONTEND's domain (not backend's!)
+      # Set this in Railway Dashboard > backend service > Variables
+      - WEBAPP_URL=https://your-frontend-domain.up.railway.app
+      - WEBAPP_PUBLIC_URL=https://your-frontend-domain.up.railway.app
       - SECRET_KEY=${{SECRET_KEY}}
-      - CORS_ORIGINS=["https://${{RAILWAY_PUBLIC_DOMAIN}}"]
+      # CORS must include FRONTEND's domain
+      - CORS_ORIGINS=["https://your-frontend-domain.up.railway.app"]
     depends_on:
       - db
     healthcheck:
@@ -38,7 +43,9 @@ services:
       context: ./frontend
       dockerfile: Dockerfile.prod
     environment:
-      - VITE_API_URL=https://${{RAILWAY_PUBLIC_DOMAIN}}/api
+      # VITE_API_URL must be set to BACKEND's domain (not frontend's!)
+      # Set this in Railway Dashboard > frontend service > Variables
+      - VITE_API_URL=https://your-backend-domain.up.railway.app/api
     depends_on:
       - backend
     healthcheck:
@@ -63,8 +70,10 @@ services:
       - DB_PASSWORD=${{MYSQLPASSWORD}}
       - BOT_TOKEN=${{BOT_TOKEN}}
       - BOT_USERNAME=${{BOT_USERNAME}}
-      - WEBAPP_URL=https://${{RAILWAY_PUBLIC_DOMAIN}}
-      - WEBAPP_PUBLIC_URL=https://${{RAILWAY_PUBLIC_DOMAIN}}
+      # WEBAPP_PUBLIC_URL must be set to FRONTEND's domain (not backend's!)
+      # Set this in Railway Dashboard > bot service > Variables
+      - WEBAPP_URL=https://your-frontend-domain.up.railway.app
+      - WEBAPP_PUBLIC_URL=https://your-frontend-domain.up.railway.app
       - SECRET_KEY=${{SECRET_KEY}}
     depends_on:
       - db

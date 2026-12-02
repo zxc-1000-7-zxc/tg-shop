@@ -3,7 +3,7 @@
 /**
  * Format price to display string
  */
-export function formatPrice(price, currency = 'RUB') {
+export function formatPrice(price, currency = 'PLN') {
   if (price === null || price === undefined) return '—';
   const num = typeof price === 'string' ? parseFloat(price) : price;
   if (isNaN(num)) return '—';

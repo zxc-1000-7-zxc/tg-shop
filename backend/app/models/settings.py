@@ -18,7 +18,7 @@ class UserSettings(Base):
     # Display settings
     theme: Mapped[str] = mapped_column(String(20), default="dark")  # dark, light, system
     language: Mapped[str] = mapped_column(String(10), default="ru")
-    currency: Mapped[str] = mapped_column(String(3), default="RUB")
+    currency: Mapped[str] = mapped_column(String(3), default="PLN")
 
     # Privacy settings
     show_profile: Mapped[bool] = mapped_column(Boolean, default=True)

@@ -11,7 +11,7 @@ class ProductBase(BaseModel):
     description: Optional[str] = None
     short_description: Optional[str] = None
     price: Optional[Decimal] = None
-    currency: str = "RUB"
+    currency: str = "PLN"
     image_url: Optional[str] = None
     gallery_images: Optional[List[str]] = None
     attributes: Optional[Dict[str, Any]] = None

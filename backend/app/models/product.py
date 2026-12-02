@@ -13,7 +13,7 @@ class Product(Base):
     description: Mapped[str | None] = mapped_column(Text, nullable=True)
     short_description: Mapped[str | None] = mapped_column(Text, nullable=True)
     price: Mapped[int | None] = mapped_column(Numeric(10, 2), nullable=True)  # Price in smallest currency unit (e.g., kopecks)
-    currency: Mapped[str] = mapped_column(String(3), default="RUB")
+    currency: Mapped[str] = mapped_column(String(3), default="PLN")
     image_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
     gallery_images: Mapped[list[str] | None] = mapped_column(JSON, nullable=True)
     attributes: Mapped[dict | None] = mapped_column(JSON, nullable=True)  # Flexible attributes

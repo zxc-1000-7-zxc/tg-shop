@@ -5,7 +5,10 @@ import { eventBus, EVENTS } from './utils/eventBus.js';
 
 class ApiService {
   constructor() {
-    this.baseUrl = '/api';
+    // Use Vite environment variable for API base URL
+    // In development (Vite dev server): uses proxy to backend
+    // In production: should be set to backend's public URL (e.g., https://backend-xxx.up.railway.app/api)
+    this.baseUrl = import.meta.env.VITE_API_URL || '/api';
     this.token = null;
     this.refreshPromise = null;
   }

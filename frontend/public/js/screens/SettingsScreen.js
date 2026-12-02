@@ -65,7 +65,7 @@ class SettingsScreen {
       order_notifications: true,
       theme: 'dark',
       language: 'ru',
-      currency: 'RUB',
+      currency: 'PLN',
       show_profile: true,
       analytics_consent: false,
     };
@@ -128,6 +128,8 @@ class SettingsScreen {
               value: s.language,
               options: [
                 { value: 'ru', label: 'Русский' },
+                { value: 'uk', label: 'Українська' },
+                { value: 'pl', label: 'Polski' },
                 { value: 'en', label: 'English' },
               ],
             })}
@@ -137,9 +139,9 @@ class SettingsScreen {
               description: 'Валюта для отображения цен',
               value: s.currency,
               options: [
-                { value: 'RUB', label: 'Рубль (₽)' },
-                { value: 'USD', label: 'Доллар ($)' },
+                { value: 'PLN', label: 'Злотый (zł)' },
                 { value: 'EUR', label: 'Евро (€)' },
+                { value: 'USD', label: 'Доллар ($)' },
               ],
             })}
           </div>
