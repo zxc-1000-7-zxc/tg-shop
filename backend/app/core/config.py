@@ -49,5 +49,16 @@ class Settings(BaseSettings):
     def cors_origins_list(self) -> List[str]:
         return json.loads(self.cors_origins)
 
+    # Admin Panel
+    # Hardcoded admin Telegram IDs (comma-separated)
+    admin_telegram_ids: str = "123456789,987654321"
+
+    @property
+    def admin_telegram_ids_list(self) -> List[int]:
+        return [int(x.strip()) for x in self.admin_telegram_ids.split(",") if x.strip().isdigit()]
+
+    # Admin panel password (for web login)
+    admin_password: str = "admin123"
+
 
 settings = Settings()

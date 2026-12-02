@@ -7,3 +7,4 @@ export { settingsScreen } from './SettingsScreen.js';
 export { profileScreen } from './ProfileScreen.js';
 export { searchScreen } from './SearchScreen.js';
 export { formsScreen } from './FormsScreen.js';
+export { adminScreen } from './AdminScreen.js';

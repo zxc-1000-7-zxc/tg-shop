@@ -16,6 +16,7 @@ class User(Base):
     photo_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
     is_bot: Mapped[bool] = mapped_column(Boolean, default=False)
     is_blocked: Mapped[bool] = mapped_column(Boolean, default=False, index=True)
+    is_admin: Mapped[bool] = mapped_column(Boolean, default=False, index=True)  # Admin flag
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, nullable=False)
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
     last_activity_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)

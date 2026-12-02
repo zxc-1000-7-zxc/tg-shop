@@ -13,6 +13,7 @@ import { settingsScreen } from './screens/SettingsScreen.js';
 import { profileScreen } from './screens/ProfileScreen.js';
 import { searchScreen } from './screens/SearchScreen.js';
 import { formsScreen } from './screens/FormsScreen.js';
+import { adminScreen } from './screens/AdminScreen.js';
 import { storage, hapticFeedback, isTelegramWebApp, getTelegramWebApp } from './utils/helpers.js';
 
 // Initialize Telegram Web App
@@ -167,7 +168,7 @@ function configureRoutes() {
   router.add('/product/:slug', { screen: productScreen });
   router.add('/search', { screen: searchScreen });
 
-  // Auth required routes (guards will be added later)
+  // Auth required routes
   router.add('/settings', {
     screen: settingsScreen,
     guards: [requireAuth],
@@ -179,6 +180,13 @@ function configureRoutes() {
   router.add('/forms', {
     screen: formsScreen,
   });
+
+  // Admin routes (require admin access)
+  router.add('/admin', {
+    screen: adminScreen,
+    guards: [requireAuth, requireAdmin],
+  });
+  router.add('/admin/login', { screen: adminLoginScreen });
 
   // Placeholder routes
   router.add('/edit-profile', { screen: createPlaceholderScreen('Редактировать профиль') });
@@ -241,6 +249,93 @@ async function requireAuth() {
   }
   return true;
 }
+
+async function requireAdmin() {
+  // Fast check: localStorage admin session (set after password login)
+  if (storage.get('is_admin') === true) {
+    return true;
+  }
+
+  // Check if user is admin via API (user.is_admin flag or hardcoded IDs)
+  try {
+    const user = await api.getCurrentUser();
+    if (user.is_admin) {
+      return true;
+    }
+    // Check hardcoded admin Telegram IDs from settings
+    const adminIds = storage.get('admin_telegram_ids') || [];
+    if (adminIds.includes(user.id)) {
+      return true;
+    }
+  } catch {
+    // Ignore errors, fall through
+  }
+
+  // Redirect to admin login
+  router.navigate('/admin/login');
+  return false;
+}
+
+// Admin login screen (password-based)
+const adminLoginScreen = {
+  async render() {
+    const container = document.getElementById('main-content');
+    container.innerHTML = `
+      <div class="form-screen">
+        <div class="form-container">
+          <h1 class="form-title">Админ панель</h1>
+          <p class="form-subtitle">Введите пароль для доступа</p>
+
+          <form id="admin-login-form" novalidate>
+            <div class="form-group">
+              <label class="form-label" for="admin-password">Пароль *</label>
+              <input type="password" class="form-input" id="admin-password" name="password" required autocomplete="current-password" placeholder="Введите пароль">
+              <span class="form-error" id="admin-password-error"></span>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary btn-lg btn-full">Войти</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    `;
+
+    const form = container.querySelector('#admin-login-form');
+    form?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const password = form.querySelector('#admin-password').value;
+
+      try {
+        const response = await api.request('/admin/login', {
+          method: 'POST',
+          body: { password },
+        });
+
+        // Store admin session flag (keep Telegram token for API calls)
+        storage.set('is_admin', true);
+        storage.set('admin_session', response.access_token);
+
+        toast.success('Добро пожаловать в админ панель!');
+        router.navigate('/admin');
+      } catch (error) {
+        console.error('Admin login failed:', error);
+        const errorEl = form.querySelector('#admin-password-error');
+        if (errorEl) errorEl.textContent = 'Неверный пароль';
+        form.querySelector('#admin-password').classList.add('error');
+      }
+    });
+
+    const headerTitle = document.getElementById('header-title');
+    const headerActions = document.getElementById('header-actions');
+    const btnBack = document.getElementById('btn-back');
+
+    headerTitle.textContent = 'Админ панель';
+    btnBack.style.display = 'flex';
+    btnBack.onclick = () => router.back();
+    headerActions.innerHTML = '';
+  },
+};
 
 function setupGlobalListeners() {
   // Bottom navigation
@@ -313,6 +408,7 @@ window.app = {
   profileScreen,
   searchScreen,
   formsScreen,
+  adminScreen,
 };
 
 // Initialize

@@ -29,6 +29,7 @@ def upgrade() -> None:
         sa.Column('photo_url', sa.String(length=500), nullable=True),
         sa.Column('is_bot', sa.Boolean(), nullable=False, server_default='0'),
         sa.Column('is_blocked', sa.Boolean(), nullable=False, server_default='0'),
+        sa.Column('is_admin', sa.Boolean(), nullable=False, server_default='0'),
         sa.Column('created_at', sa.DateTime(), nullable=False, server_default=sa.text('CURRENT_TIMESTAMP')),
         sa.Column('updated_at', sa.DateTime(), nullable=False, server_default=sa.text('CURRENT_TIMESTAMP')),
         sa.Column('last_activity_at', sa.DateTime(), nullable=True),
@@ -38,6 +39,7 @@ def upgrade() -> None:
     )
     op.create_index('ix_users_username', 'users', ['username'], unique=False)
     op.create_index('ix_users_is_blocked_last_activity', 'users', ['is_blocked', 'last_activity_at'], unique=False)
+    op.create_index('ix_users_is_admin', 'users', ['is_admin'], unique=False)
 
     # Create user_settings table
     op.create_table(

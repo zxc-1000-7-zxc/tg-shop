@@ -5,7 +5,7 @@ from fastapi.responses import JSONResponse
 
 from app.core.config import settings
 from app.core.database import init_db
-from app.api.routes import auth_router, bot_router, categories_router, products_router, settings_router
+from app.api.routes import auth_router, bot_router, categories_router, products_router, settings_router, admin_router
 
 
 @asynccontextmanager
@@ -41,6 +41,7 @@ app.include_router(bot_router)
 app.include_router(categories_router)
 app.include_router(products_router)
 app.include_router(settings_router)
+app.include_router(admin_router)
 
 
 @app.get("/health")

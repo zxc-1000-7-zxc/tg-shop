@@ -199,11 +199,46 @@ class SettingsScreen {
             })}
           </div>
         </section>
+
+        <!-- Admin Panel (only for admins) -->
+        <section class="settings-section" id="admin-section" style="display: none;">
+          <h3 class="settings-section-title">Администрирование</h3>
+          <div class="settings-list">
+            ${this.createNavigationItem({
+              id: 'admin-panel',
+              title: 'Админ панель',
+              description: 'Управление товарами и категориями',
+              variant: 'default',
+            })}
+          </div>
+        </section>
       </div>
     `;
 
     this.setupEventListeners();
+    this.checkAdminAccess();
     loading.hideAll();
+  }
+
+  checkAdminAccess() {
+    const adminSection = this.container.querySelector('#admin-section');
+    if (!adminSection) return;
+
+    // Check if user is admin from stored data
+    const isAdmin = storage.get('is_admin') === true;
+
+    // Also check from current user data if available
+    const currentUser = storage.get('current_user');
+    if (currentUser?.is_admin) {
+      adminSection.style.display = 'block';
+      return;
+    }
+
+    // Check hardcoded admin IDs
+    const adminIds = storage.get('admin_telegram_ids') || [];
+    if (currentUser && adminIds.includes(currentUser.id)) {
+      adminSection.style.display = 'block';
+    }
   }
 
   createSwitchItem({ id, title, description, checked }) {
@@ -345,6 +380,9 @@ class SettingsScreen {
         break;
       case 'logout':
         this.confirmLogout();
+        break;
+      case 'admin-panel':
+        router.navigate('/admin');
         break;
     }
   }

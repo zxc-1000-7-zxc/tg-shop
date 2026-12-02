@@ -11,6 +11,7 @@ class UserBase(BaseModel):
     language_code: Optional[str] = None
     is_premium: bool = False
     photo_url: Optional[str] = None
+    is_admin: bool = False
 
 
 class UserCreate(UserBase):
@@ -28,6 +29,7 @@ class UserUpdate(BaseModel):
 
 class UserRead(UserBase):
     is_blocked: bool
+    is_admin: bool
     created_at: datetime
     updated_at: datetime
     last_activity_at: Optional[datetime] = None

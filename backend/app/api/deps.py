@@ -72,3 +72,21 @@ async def get_optional_user(
         return None
 
     return user
+
+
+async def get_current_admin(
+    current_user: User = Depends(get_current_user),
+) -> User:
+    """Dependency that requires admin privileges."""
+    # Check hardcoded admin Telegram IDs
+    if current_user.id in settings.admin_telegram_ids_list:
+        return current_user
+
+    # Check is_admin flag in database
+    if current_user.is_admin:
+        return current_user
+
+    raise HTTPException(
+        status_code=status.HTTP_403_FORBIDDEN,
+        detail="Admin access required",
+    )
